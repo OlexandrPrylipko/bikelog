@@ -1500,7 +1500,34 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.1";
+  var APP_VERSION = "0.1.2";
+  /* auto-update on open (GitHub Pages build only): service worker + version check */
+  (function () {
+    if (!/github\.io$/.test(location.hostname)) return;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); });
+      }).catch(function () {});
+    }
+    var busy = false;
+    function check() {
+      if (busy || !navigator.onLine) return;
+      busy = true;
+      fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        busy = false;
+        var v = j && j.version;
+        if (!v || v === APP_VERSION) return;
+        var tried = null; try { tried = sessionStorage.getItem("bikelog-upd"); } catch (_) {}
+        if (tried === v) return;
+        try { sessionStorage.setItem("bikelog-upd", v); } catch (_) {}
+        var go = function () { location.reload(); };
+        if (window.caches && caches.keys) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(go, go);
+        else go();
+      }).catch(function () { busy = false; });
+    }
+    check();
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
+  })();
   var PRIVACY = {
     uk: [
       ["Коротко", "BikeLOG не збирає і не передає Ваші дані третім особам. Немає реклами, аналітики чи трекерів."],
