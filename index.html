@@ -75,6 +75,10 @@ button, input, select { font: inherit; color: inherit; }
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 * { touch-action: manipulation; }
 input, select, textarea { font-size: max(16px, 1em); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .55; }
+.field input { text-overflow: ellipsis; }
+.datebox.novalue .datebtn span { opacity: .55; }
+.field select:invalid { color: color-mix(in srgb, var(--muted) 55%, transparent) !important; }
 .ptr { position: fixed; left: 50%; top: env(safe-area-inset-top, 0px); z-index: 60; width: 40px; height: 40px; margin-top: -44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.2); display: grid; place-items: center; opacity: 0; transform: translate(-50%, 0); transition: opacity .15s; pointer-events: none; }
 .ptr.on { opacity: 1; }
 .ptr svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -137,6 +141,7 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 @media (pointer: coarse) {
   .tabbar { margin-bottom: max(env(safe-area-inset-bottom, 0px), 24px); }
   .overlay > .sheet { padding-left: 18px; padding-right: 18px; padding-bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), 18px)); }
+  :root.kb .overlay > .sheet { padding-bottom: 14px; }
 }
 .tab {
   flex: 1;
@@ -400,9 +405,21 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 .gear-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .gear-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--fg); font: inherit; cursor: pointer; }
 .gear-item .gi-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.gear-item b { font-size: 16px; overflow-wrap: anywhere; }
+.gear-item b { font-size: 16px; line-height: 1.15; overflow-wrap: break-word; hyphens: manual; }
 .gear-item small { color: var(--muted); font-size: 13px; }
-.gear-item .gi-price { font-weight: 600; white-space: nowrap; }
+.gear-item .gi-price { font-weight: 600; white-space: nowrap; align-self: flex-start; line-height: 1.15; }
+.row3 { grid-template-columns: minmax(0, 130px) minmax(0, 130px) minmax(76px, 1fr); gap: 8px; }
+.row3 .stepper { width: 100%; justify-content: space-between; }
+.row3 .stepper button { flex: none; width: 28px; }
+.row3 .datebtn { padding-right: 28px; }
+.row3 .date-clear { width: 28px; right: 0; }
+.row3.noqty { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stepper { display: flex; align-items: center; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
+.stepper button { width: 30px; height: 42px; border: 0; background: none; color: var(--accent); font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
+.stepper button:disabled { color: var(--muted); opacity: .4; cursor: default; }
+.stepper output { min-width: 20px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qty-sum { margin: -6px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.gear-item .gi-kind { color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.3; }
 .gear-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .add-dashed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn.danger { color: var(--danger); border-color: var(--line); background: none; margin-right: auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 52px; }
@@ -574,11 +591,11 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
     <div class="row">
       <div class="field">
         <label for="b-brand" data-i18n="brand">Марка</label>
-        <input id="b-brand" type="text" maxlength="60" required data-i18n-ph="ph_brand" placeholder="Напр.: Merida">
+        <input id="b-brand" type="text" maxlength="60" required data-i18n-ph="ph_brand" placeholder="Merida">
       </div>
       <div class="field">
         <label for="b-model" data-i18n="model">Модель</label>
-        <input id="b-model" type="text" maxlength="80" required data-i18n-ph="ph_model" placeholder="Напр.: Silex 700">
+        <input id="b-model" type="text" maxlength="80" required data-i18n-ph="ph_model" placeholder="Silex 700">
       </div>
     </div>
     <div class="row">
@@ -654,7 +671,7 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
     <div class="set-head"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h8"/></svg></span><h2 id="odo-title" data-i18n="odo_btn">Оновити пробіг</h2><button type="button" class="x-btn" id="odo-cancel" data-i18n-aria="close" aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="field">
       <label for="odo-input" data-i18n="odo_field">Пробіг, км</label>
-      <input id="odo-input" type="number" inputmode="numeric" min="0" max="999999" step="1" required data-i18n-ph="ph_odo" placeholder="Напр.: 2713">
+      <input id="odo-input" type="number" inputmode="numeric" min="0" max="999999" step="1" required data-i18n-ph="ph_odo" placeholder="2713">
     </div>
     <div class="actions">
       <button type="submit" class="btn primary" data-i18n="save">Зберегти</button>
@@ -678,22 +695,33 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
   <form class="sheet" id="gear-form" role="dialog" aria-modal="true" aria-labelledby="g-title" autocomplete="off">
     <div class="g-head"><img id="g-icon" alt="" width="44" height="44"><h2 id="g-title"></h2><button type="button" class="x-btn" id="g-cancel" data-i18n-aria="close" aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="row">
-      <div class="field"><label for="g-brand" data-i18n="gf_brand">Виробник</label><input id="g-brand" type="text" maxlength="60" required data-i18n-ph="ph_gbrand" placeholder="Напр.: Shimano"></div>
-      <div class="field"><label for="g-name" data-i18n="gf_name">Назва</label><input id="g-name" type="text" maxlength="80" required data-i18n-ph="ph_gname" placeholder="Напр.: Касета Deore M6200"></div>
+      <div class="field"><label for="g-brand" data-i18n="gf_brand">Виробник</label><input id="g-brand" type="text" maxlength="60" required data-i18n-ph="ph_gbrand" placeholder="Shimano"></div>
+      <div class="field"><label for="g-kind" data-i18n="gf_kind">Тип</label><input id="g-kind" type="text" maxlength="40" data-i18n-ph="ph_gkind" placeholder="Велокасета"></div>
     </div>
-    <div class="row">
+    <div class="field"><label for="g-name" data-i18n="gf_name">Назва</label><input id="g-name" type="text" maxlength="80" required data-i18n-ph="ph_gname" placeholder="Deore M6200"></div>
+    <div class="row row3" id="g-row3">
       <div class="field">
         <label for="g-date-btn" data-i18n="gf_date">Дата купівлі</label>
         <div class="datebox novalue" id="g-datebox">
-          <button type="button" class="datebtn" id="g-date-btn" aria-haspopup="dialog"><span id="g-date-text">Оберіть дату</span></button>
+          <button type="button" class="datebtn" id="g-date-btn" aria-haspopup="dialog"><span id="g-date-text">Обрати</span></button>
           <input id="g-date" type="hidden">
           <button type="button" class="date-clear" id="g-date-clear" data-i18n-aria="reset_date" aria-label="Скинути дату" hidden>×</button>
         </div>
       </div>
-      <div class="field"><label for="g-price" data-i18n="gf_price">Вартість</label><input id="g-price" type="text" inputmode="decimal" maxlength="12" data-i18n-ph="ph_price" placeholder="Напр.: 69,99" required></div>
+      <div class="field"><label for="g-price" data-i18n="gf_price">Вартість</label><input id="g-price" type="text" inputmode="decimal" maxlength="12" data-i18n-ph="ph_price" placeholder="69,99" required></div>
+      <div class="field" id="g-qty-row">
+        <span class="lbl" id="g-qty-lbl" data-i18n="gf_qty">К-сть</span>
+        <div class="stepper" role="group" aria-labelledby="g-qty-lbl">
+          <button type="button" id="g-qty-minus" aria-label="−">−</button>
+          <output id="g-qty" aria-live="polite">1</output>
+          <button type="button" id="g-qty-plus" aria-label="+">+</button>
+        </div>
+      </div>
     </div>
+    <p class="qty-sum" id="g-qty-sum" hidden></p>
     <div class="actions">
       <button type="button" class="btn danger" id="g-del" data-i18n-aria="del_item" aria-label="Видалити" hidden></button>
+      <button type="button" class="btn" id="g-dup" data-i18n="gf_dup" hidden>Дублювати</button>
       <button type="submit" class="btn primary" data-i18n="save">Зберегти</button>
     </div>
   </form>
@@ -761,10 +789,10 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       g_el_t: "Електроніка", g_el_d: "Велокомп'ютери, датчики, пульсометри, GPS-трекери та інша електроніка.", g_el_h: "Додайте перший пристрій до Вашої велоколекції.", g_el_b: "+ Додати пристрій",
       h_bike: "Мій велик", h_service: "Сервіс", h_misc: "Спорядження",
       tab_bike: "Мій велик", tab_service: "Сервіс", tab_misc: "Спорядження",
-      theme: "Тема", th_light: "Світла", th_dark: "Темна", settings: "Налаштування", privacy: "Політика конфіденційності", about: "Про додаток", ab_desc: "Облік велосипеда: пробіг, сервіс і спорядження", ab_ver: "Версія", ab_alpha: "альфа", ab_data: "Дані", ab_data_v: "Зберігаються на цьому пристрої", ab_safari: "«Поділитися» → «На початковий екран»", ab_chrome: "Меню ⋮ → «Додати на головний екран» або «Встановити застосунок»", ab_author: "Автор", ph_brand: "Напр.: Merida", ph_model: "Напр.: Silex 700", ph_odo: "Напр.: 2713", ph_gbrand: "Напр.: Shimano", ph_gname: "Напр.: Касета Deore M6200", ph_price: "Напр.: 69,99", currency: "Валюта", cur_note: "Змінюється лише знак у сумах — самі числа не перераховуються.", language: "Мова", close: "Закрити", th_system: "Як у системі", done: "Готово", sections: "Розділи",
+      theme: "Тема", th_light: "Світла", th_dark: "Темна", settings: "Налаштування", privacy: "Політика конфіденційності", about: "Про додаток", ab_desc: "Облік велосипеда: пробіг, сервіс і спорядження", ab_ver: "Версія", ab_alpha: "альфа", ab_data: "Дані", ab_data_v: "Зберігаються на цьому пристрої", ab_safari: "«Поділитися» → «На початковий екран»", ab_chrome: "Меню ⋮ → «Додати на головний екран» або «Встановити застосунок»", ab_author: "Автор", ph_brand: "Merida", ph_model: "Silex 700", ph_odo: "2713", ph_gbrand: "Shimano", ph_gname: "Deore M6200", ph_price: "69,99", currency: "Валюта", cur_note: "Змінюється лише знак у сумах — самі числа не перераховуються.", language: "Мова", close: "Закрити", th_system: "Як у системі", done: "Готово", sections: "Розділи",
       sv_title: "Поки нічого ремонтувати!", sv_t1: "Тут відображатиметься історія обслуговування Вашого велосипеда: заміна деталей, ремонт, технічні огляди та планове ТО.", sv_t2: "Додайте велосипед, щоб вести історію сервісу та не пропускати важливі роботи.",
       gr_title: "Ваше спорядження чекає!", gr_t1: "Тут зберігатимуться всі Ваші покупки для велосипеда: компоненти, екіпірування, аксесуари, інструменти та електроніка.", gr_t2: "Додайте першу річ, щоб вести облік покупок та витрат.", gr_add: "+ Додати спорядження",
-      cost_label: "Витрати", cost_add: "+ Витрата", cost_hint: "Тут з’являться витрати на цей велосипед: компоненти, екіпірування, аксесуари, інструменти та інше. Натисніть «+ Витрата», щоб додати першу покупку.", cost_sum: "Разом", cost_none: "Поки немає витрат", show_all: "Показати всі", show_less: "Згорнути", svc_add: "+ Додати обслуговування", del_item: "Видалити", pick_cat: "Що додаємо?", gf_brand: "Виробник", gf_name: "Назва", gf_date: "Дата купівлі", gf_price: "Вартість", gf_title_edit: "Редагувати", gf_edit_aria: "Редагувати",
+      cost_label: "Витрати", cost_add: "+ Витрата", cost_hint: "Тут з’являться витрати на цей велосипед: компоненти, екіпірування, аксесуари, інструменти та інше. Натисніть «+ Витрата», щоб додати першу покупку.", cost_sum: "Разом", cost_none: "Поки немає витрат", show_all: "Показати всі", show_less: "Згорнути", svc_add: "+ Додати обслуговування", del_item: "Видалити", pick_cat: "Що додаємо?", gf_brand: "Виробник", gf_name: "Назва", gf_kind: "Тип", gf_qty: "К-сть", pick_short: "Обрати", gf_dup: "Дублювати", ph_gkind: "Велокасета", gf_date: "Дата купівлі", gf_price: "Вартість", gf_title_edit: "Редагувати", gf_edit_aria: "Редагувати",
       cs_comp: "Компонент", cs_comp_h: "Ланцюг, касета, покришки",
       cs_kit: "Екіпірування", cs_kit_h: "Шолом, одяг, взуття",
       cs_acc: "Аксесуар", cs_acc_h: "Фляга, сумка, ліхтар",
@@ -796,10 +824,10 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       g_el_t: "Electronics", g_el_d: "Bike computers, sensors, heart-rate monitors, GPS trackers and other electronics.", g_el_h: "Add the first device to your bike collection.", g_el_b: "+ Add device",
       h_bike: "My bike", h_service: "Service", h_misc: "Gear",
       tab_bike: "My bike", tab_service: "Service", tab_misc: "Gear",
-      theme: "Theme", th_light: "Light", th_dark: "Dark", settings: "Settings", privacy: "Privacy policy", about: "About", ab_desc: "Bike log: mileage, service and gear", ab_ver: "Version", ab_alpha: "alpha", ab_data: "Data", ab_data_v: "Stored on this device", ab_safari: "Share → “Add to Home Screen”", ab_chrome: "Menu ⋮ → “Add to Home screen” or “Install app”", ab_author: "Author", ph_brand: "e.g. Merida", ph_model: "e.g. Silex 700", ph_odo: "e.g. 2713", ph_gbrand: "e.g. Shimano", ph_gname: "e.g. Deore M6200 cassette", ph_price: "e.g. 69.99", currency: "Currency", cur_note: "Only the sign in amounts changes — the numbers are not converted.", language: "Language", close: "Close", th_system: "System", done: "Done", sections: "Sections",
+      theme: "Theme", th_light: "Light", th_dark: "Dark", settings: "Settings", privacy: "Privacy policy", about: "About", ab_desc: "Bike log: mileage, service and gear", ab_ver: "Version", ab_alpha: "alpha", ab_data: "Data", ab_data_v: "Stored on this device", ab_safari: "Share → “Add to Home Screen”", ab_chrome: "Menu ⋮ → “Add to Home screen” or “Install app”", ab_author: "Author", ph_brand: "Merida", ph_model: "Silex 700", ph_odo: "2713", ph_gbrand: "Shimano", ph_gname: "Deore M6200", ph_price: "69.99", currency: "Currency", cur_note: "Only the sign in amounts changes — the numbers are not converted.", language: "Language", close: "Close", th_system: "System", done: "Done", sections: "Sections",
       sv_title: "Nothing to fix yet!", sv_t1: "Your bike's service history will appear here: part replacements, repairs, inspections and scheduled maintenance.", sv_t2: "Add a bike to keep its service history and never miss important work.",
       gr_title: "Your gear awaits!", gr_t1: "All your bike purchases will live here: components, apparel, accessories, tools and electronics.", gr_t2: "Add your first item to track purchases and spending.", gr_add: "+ Add gear",
-      cost_label: "Expenses", cost_add: "+ Expense", cost_hint: "Spending on this bike will appear here: components, apparel, accessories, tools and more. Tap “+ Expense” to add your first purchase.", cost_sum: "Total", cost_none: "No expenses yet", show_all: "Show all", show_less: "Show less", svc_add: "+ Add service", del_item: "Delete", pick_cat: "What are you adding?", gf_brand: "Manufacturer", gf_name: "Name", gf_date: "Purchase date", gf_price: "Price", gf_title_edit: "Edit", gf_edit_aria: "Edit",
+      cost_label: "Expenses", cost_add: "+ Expense", cost_hint: "Spending on this bike will appear here: components, apparel, accessories, tools and more. Tap “+ Expense” to add your first purchase.", cost_sum: "Total", cost_none: "No expenses yet", show_all: "Show all", show_less: "Show less", svc_add: "+ Add service", del_item: "Delete", pick_cat: "What are you adding?", gf_brand: "Manufacturer", gf_name: "Name", gf_kind: "Type", gf_qty: "Qty", pick_short: "Pick", gf_dup: "Duplicate", ph_gkind: "Cassette", gf_date: "Purchase date", gf_price: "Price", gf_title_edit: "Edit", gf_edit_aria: "Edit",
       cs_comp: "Component", cs_comp_h: "Chain, cassette, tires",
       cs_kit: "Apparel", cs_kit_h: "Helmet, clothing, shoes",
       cs_acc: "Accessory", cs_acc_h: "Bottle, bag, light",
@@ -1511,7 +1539,19 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.4";
+  var APP_VERSION = "0.1.5";
+  /* keyboard open → drop the bottom safe-area padding in sheets */
+  (function () {
+    var root = document.documentElement, vv = window.visualViewport;
+    function isField(n) { return n && /^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) && n.type !== "hidden"; }
+    function upd() {
+      var open = isField(document.activeElement) || (vv && window.innerHeight - vv.height > 120);
+      root.classList.toggle("kb", !!open);
+    }
+    document.addEventListener("focusin", upd);
+    document.addEventListener("focusout", function () { setTimeout(upd, 60); });
+    if (vv) vv.addEventListener("resize", upd);
+  })();
   /* pull to refresh (standalone page only, not inside the claude.ai frame) */
   (function () {
     var inFrame = false; try { inFrame = window.top !== window; } catch (_) { inFrame = true; }
@@ -1648,20 +1688,45 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   function gSyncDate() {
     var v = $("g-date").value, has = !!v;
     $("g-datebox").classList.toggle("novalue", !has);
-    $("g-date-text").textContent = has ? fmtDate(v) : t("pick_date");
+    $("g-date-text").textContent = has ? v.split("-").reverse().join(".") : t("pick_short");
     $("g-date-clear").hidden = !has;
   }
   function openCats() { gOpener = document.activeElement; catOverlay.hidden = false; }
   function closeCats() { catOverlay.hidden = true; if (gOpener && gOpener.focus) gOpener.focus(); }
-  function openGear(cat, item) {
+  var GEAR_PH = { /* brand, type uk, type en, model, price */
+    comp: ["Shimano", "Велокасета", "Cassette", "Deore M6200", "69.99"],
+    kit: ["Kask", "Шолом", "Helmet", "Mojito 3", "129.99"],
+    acc: ["Topeak", "Велосумка", "Saddle bag", "Aero Wedge", "24.99"],
+    tool: ["Park Tool", "Мультитул", "Multitool", "IB-3", "39.99"],
+    care: ["Muc-Off", "Мастило", "Chain lube", "Dry Lube", "12.99"],
+    el: ["Garmin", "Велокомп'ютер", "Bike computer", "Edge Explore 2", "299.99"]
+  };
+  var gQty = 1;
+  function gQtyUpd() {
+    $("g-qty").textContent = String(gQty);
+    $("g-qty-minus").disabled = gQty <= 1;
+    var pr = parseFloat(($("g-price").value || "").replace(/\s/g, "").replace(",", "."));
+    $("g-qty-sum").textContent = gQty > 1 && isFinite(pr) ? gQty + " × " + fmtPrice(pr) + " = " + fmtPrice(pr * gQty) : "";
+    $("g-qty-sum").hidden = !$("g-qty-sum").textContent;
+  }
+  $("g-qty-minus").addEventListener("click", function () { if (gQty > 1) { gQty--; gQtyUpd(); } });
+  $("g-qty-plus").addEventListener("click", function () { if (gQty < 20) { gQty++; gQtyUpd(); } });
+  $("g-price").addEventListener("input", gQtyUpd);
+  function openGear(cat, item, copy) {
+    var src = item || copy;
     gCat = cat; gEditId = item ? item.id : null;
     catOverlay.hidden = true;
     $("g-icon").src = iconSrc(cat);
     $("g-title").textContent = t("cs_" + cat);
-    $("g-brand").value = item ? item.brand : "";
-    $("g-name").value = item ? item.name : "";
-    $("g-date").value = item ? (item.date || "") : "";
-    $("g-price").value = item && item.price != null ? String(item.price).replace(".", ",") : "";
+    $("g-brand").value = src ? src.brand : "";
+    $("g-name").value = src ? src.name : "";
+    $("g-date").value = item ? (item.date || "") : (copy ? todayISO() : "");
+    $("g-price").value = src && src.price != null ? String(src.price).replace(".", ",") : "";
+    var ph = (GEAR_PH[cat] || GEAR_PH.comp);
+    $("g-kind").value = src ? (src.kind || "") : "";
+    gQty = 1; $("g-qty-row").hidden = !!item; $("g-row3").classList.toggle("noqty", !!item); $("g-dup").hidden = !item; gQtyUpd();
+    $("g-brand").placeholder = ph[0]; $("g-kind").placeholder = ph[lang === "en" ? 2 : 1]; $("g-name").placeholder = ph[3];
+    $("g-price").placeholder = lang === "en" ? ph[4] : ph[4].replace(".", ",");
     gSyncDate();
     disarmG();
     $("g-del").hidden = !item;
@@ -1693,16 +1758,25 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     gear = gear.filter(function (x) { return x.id !== gEditId; });
     persist(); renderGear(); closeGear();
   });
+  $("g-dup").addEventListener("click", function () {
+    var it = gEditId && gear.filter(function (x) { return x.id === gEditId; })[0];
+    if (it) openGear(gCat, null, it);
+  });
   gearForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var price = parseFloat($("g-price").value.replace(/\s/g, "").replace(",", "."));
     if (!isFinite(price) || price < 0) { $("g-price").focus(); return; }
     var it = gEditId && gear.filter(function (x) { return x.id === gEditId; })[0];
-    if (!it) { it = { id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: Date.now(), cat: gCat, bikeId: sel || null }; gear.push(it); }
-    it.brand = $("g-brand").value.trim();
-    it.name = $("g-name").value.trim();
-    it.date = $("g-date").value;
-    it.price = Math.round(price * 100) / 100;
+    var n = it ? 1 : gQty;
+    for (var i = 0; i < n; i++) {
+      var cur = it;
+      if (!cur) { cur = { id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + i, created: Date.now() + i, cat: gCat, bikeId: sel || null }; gear.push(cur); }
+      cur.brand = $("g-brand").value.trim();
+      cur.name = $("g-name").value.trim();
+      cur.kind = $("g-kind").value.trim();
+      cur.date = $("g-date").value;
+      cur.price = Math.round(price * 100) / 100;
+    }
     persist(); renderGear(); closeGear();
   });
   function goGear(cat) {
@@ -1806,8 +1880,9 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
         b.type = "button";
         b.setAttribute("aria-label", t("gf_edit_aria") + ": " + g.brand + " " + g.name);
         var main = el("span", "gi-main");
-        main.appendChild(el("b", null, g.name));
-        main.appendChild(el("small", null, g.brand + (g.date ? " · " + fmtDate(g.date) : "")));
+        if (g.kind) main.appendChild(el("span", "gi-kind", g.kind));
+        main.appendChild(el("b", null, [g.brand, g.name].filter(Boolean).join(" ").replace(/-/g, "\u2011")));
+        if (g.date) main.appendChild(el("small", null, fmtDate(g.date)));
         b.appendChild(main);
         b.appendChild(el("span", "gi-price", fmtPrice(g.price)));
         b.addEventListener("click", function () { gOpener = b; openGear(cat, g); });
