@@ -401,6 +401,11 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 .gear-title img { width: 44px; height: 44px; object-fit: contain; flex: none; margin: -4px 0; }
 .gear-text { margin: 8px 8px 4px; color: var(--muted); font-size: 15px; line-height: 1.45; text-align: center; text-wrap: balance; }
 .gear-hint { display: none !important; }
+.gear-card .gear-text { display: none !important; }
+.gear-card .gear-title { margin-bottom: 0; }
+.gear-card .gear-list:not(:empty) { margin-top: 8px; }
+.gear-tt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.gear-sub { font-size: 13.5px; line-height: 1.3; font-weight: 400; color: var(--muted); }
 .gear-add { padding: 16px; font-size: 17px; background: transparent; }
 .cat-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px 8px 8px; color: var(--fg); font: inherit; cursor: pointer; }
 .cat-btn img { width: 64px; height: 64px; flex: none; object-fit: contain; }
@@ -918,7 +923,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   /* languages */
   var I18N = {
     uk: {
-      g_comp_t: "Компоненти", g_comp_d: "Тут зберігатимуться деталі Вашого велосипеда: ланцюг, касета, покришки, гальма та інші компоненти.", g_comp_h: "Додайте перший компонент, щоб вести історію його використання та замін.", g_comp_b: "+ Додати компонент",
+      g_comp_t: "Компоненти", g_comp_s: "Ланцюг, касета, покришки, гальма", g_kit_s: "Шолом, одяг, взуття, окуляри", g_acc_s: "Ліхтарі, фляги, сумки, крила", g_tool_s: "Насоси, мультитули, ключі", g_care_s: "Мастило, шампунь, герметик", g_el_s: "Велокомп’ютери, датчики, радари", g_comp_d: "Тут зберігатимуться деталі Вашого велосипеда: ланцюг, касета, покришки, гальма та інші компоненти.", g_comp_h: "Додайте перший компонент, щоб вести історію його використання та замін.", g_comp_b: "+ Додати компонент",
       g_kit_t: "Екіпірування", g_kit_d: "Одяг, шолом, рукавички, взуття та все, що допомагає Вам почуватися комфортно під час поїздок.", g_kit_h: "Додайте Ваше перше екіпірування.", g_kit_b: "+ Додати екіпірування",
       g_acc_t: "Аксесуари", g_acc_d: "Велосумки, фляги, ліхтарі, крила, багажники та інші корисні речі для велосипеда.", g_acc_h: "Додайте перший аксесуар до Вашого велосипеда.", g_acc_b: "+ Додати аксесуар",
       g_tool_t: "Інструменти", g_tool_d: "Насоси, мультитули, монтажки, набори для ремонту та інші інструменти.", g_tool_h: "Додайте Ваші інструменти, щоб мати їх під рукою.", g_tool_b: "+ Додати інструмент",
@@ -953,7 +958,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       week: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"], loc: "uk-UA"
     },
     en: {
-      g_comp_t: "Components", g_comp_d: "Your bike's parts will live here: chain, cassette, tires, brakes and other components.", g_comp_h: "Add the first component to track its usage and replacements.", g_comp_b: "+ Add component",
+      g_comp_t: "Components", g_comp_s: "Chain, cassette, tyres, brakes", g_kit_s: "Helmet, clothing, shoes, glasses", g_acc_s: "Lights, bottles, bags, fenders", g_tool_s: "Pumps, multitools, wrenches", g_care_s: "Lube, bike wash, sealant", g_el_s: "Bike computers, sensors, radars", g_comp_d: "Your bike's parts will live here: chain, cassette, tires, brakes and other components.", g_comp_h: "Add the first component to track its usage and replacements.", g_comp_b: "+ Add component",
       g_kit_t: "Apparel", g_kit_d: "Clothing, helmet, gloves, shoes and everything that keeps you comfortable on rides.", g_kit_h: "Add your first piece of apparel.", g_kit_b: "+ Add apparel",
       g_acc_t: "Accessories", g_acc_d: "Bike bags, bottles, lights, fenders, racks and other useful items for the bike.", g_acc_h: "Add the first accessory to your bike.", g_acc_b: "+ Add accessory",
       g_tool_t: "Tools", g_tool_d: "Pumps, multitools, tire levers, repair kits and other tools.", g_tool_h: "Add your tools to keep them at hand.", g_tool_b: "+ Add tool",
@@ -1781,7 +1786,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.9";
+  var APP_VERSION = "0.1.10";
   /* keyboard open → drop the bottom safe-area padding in sheets */
   (function () {
     var root = document.documentElement, vv = window.visualViewport;
@@ -2208,6 +2213,11 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       if (!list) {
         var ic = card.querySelector(".gear-title > span[aria-hidden]");
         if (ic) { var im = document.createElement("img"); im.alt = ""; im.dataset.icon = cat; im.src = iconSrc(cat); ic.replaceWith(im); }
+        var tsp = card.querySelector('.gear-title > span[data-i18n$="_t"]');
+        if (tsp) {
+          var tt = el("span", "gear-tt"); tsp.replaceWith(tt); tt.appendChild(tsp);
+          var sub = el("small", "gear-sub", t("g_" + cat + "_s")); sub.setAttribute("data-i18n", "g_" + cat + "_s"); tt.appendChild(sub);
+        }
         list = el("div", "gear-list");
         card.insertBefore(list, card.querySelector(".gear-text"));
         card.querySelector(".gear-add").addEventListener("click", function () { gOpener = this; openGear(cat); });
