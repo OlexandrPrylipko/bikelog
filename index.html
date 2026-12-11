@@ -419,6 +419,7 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 .ah-meta span + span::before { content: "\00a0·\00a0"; }
 .ah-meta span { color: var(--fg); font-weight: 600; }
 .bike-archlist { gap: 12px; }
+#g-kind.invalid { border-color: #d0453a; box-shadow: 0 0 0 1px #d0453a; }
 .arch-per { display: block; color: var(--fg); font-weight: 600; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .arch-since { display: block; font-size: 13px; margin-top: 1px; }
 .brow-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 18px; }
@@ -1574,7 +1575,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
         hist.forEach(function (h) {
           var g = h.g, it = el("div", "ah-item" + (h.cur ? " cur" : ""));
           var u = compIco(g.kind, g.cat);
-          if (u) { var gi = document.createElement("img"); gi.className = "ah-ico"; gi.alt = ""; gi.src = u; gi.dataset.compico = g.kind; gi.dataset.compcat = g.cat; it.appendChild(gi); }
+          if (u) { var gi = document.createElement("img"); gi.className = "ah-ico"; gi.alt = ""; gi.src = u; gi.dataset.compico = g.kind || ""; gi.dataset.compcat = g.cat; it.appendChild(gi); }
           var m = el("div", "ah-main");
           var top = el("div", "ah-top");
           top.appendChild(el("b", null, [g.brand, g.name].filter(Boolean).join(" ") || g.kind || "—"));
@@ -1939,7 +1940,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.13";
+  var APP_VERSION = "0.1.14";
   /* keyboard open → drop the bottom safe-area padding in sheets */
   (function () {
     var root = document.documentElement, vv = window.visualViewport;
@@ -2109,6 +2110,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     $("g-price").value = src && src.price != null ? String(src.price).replace(".", ",") : "";
     var ph = (GEAR_PH[cat] || GEAR_PH.comp);
     $("g-kind").value = src ? (src.kind || "") : "";
+    $("g-kind").classList.remove("invalid");
     var isComp = cat === "comp", bk = bikes.filter(function (b) { return b.id === ((src && src.bikeId) || sel); })[0];
     var isPick = hasPick(cat);
     $("g-kind").readOnly = isPick; $("g-kind").classList.toggle("pick", isPick);
@@ -2189,10 +2191,10 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       var P = PICKS[cat], j = P[0].uk.indexOf(kind); if (j < 0) j = P[0].en.indexOf(kind);
       var T = window[P[2]] || {};
       if (j >= 0 && T[P[1][j]]) return T[P[1][j]][effTheme() === "dark" ? "dark" : "light"];
-      return kind && T.other ? T.other[effTheme() === "dark" ? "dark" : "light"] : null;
+      return T.other ? T.other[effTheme() === "dark" ? "dark" : "light"] : null;
     }
     var i = COMP_TYPES.uk.indexOf(kind); if (i < 0) i = COMP_TYPES.en.indexOf(kind);
-    var k = i >= 0 ? COMP_ICO_KEYS[i] : (kind ? "other" : null), D = window.BIKELOG_COMPICO || {};
+    var k = i >= 0 ? COMP_ICO_KEYS[i] : "other", D = window.BIKELOG_COMPICO || {};
     return k && D[k] ? D[k][effTheme() === "dark" ? "dark" : "light"] : null;
   }
   function compTypes(cat) {
@@ -2203,7 +2205,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     if (!hasPick(gCat)) return;
     e.preventDefault();
     var pc = gCat;
-    openPick(t(PICKS[pc] ? PICKS[pc][3] : "comp_type"), compTypes(pc), $("g-kind").value, function (v) { $("g-kind").value = v; }, true);
+    openPick(t(PICKS[pc] ? PICKS[pc][3] : "comp_type"), compTypes(pc), $("g-kind").value, function (v) { $("g-kind").value = v; $("g-kind").classList.remove("invalid"); }, true);
     $("type-list").querySelectorAll(".opt").forEach(function (b) {
       var u = compIco(b.classList.contains("opt-custom") ? "*" : b.textContent, pc); if (!u) return;
       var im = document.createElement("img"); im.className = "opt-ico"; im.alt = ""; im.src = u; b.insertBefore(im, b.firstChild);
@@ -2233,6 +2235,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   });
   gearForm.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (hasPick(gCat) && !$("g-kind").value.trim()) { $("g-kind").classList.add("invalid"); kindPick({ preventDefault: function () {} }); return; }
     var price = parseFloat($("g-price").value.replace(/\s/g, "").replace(",", "."));
     if (!isFinite(price) || price < 0) { $("g-price").focus(); return; }
     var it = gEditId && gear.filter(function (x) { return x.id === gEditId; })[0];
@@ -2405,7 +2408,8 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       (open ? mine : mine.slice(0, 5)).forEach(function (g) {
         var b = el("button", "gear-item");
         var gico = hasPick(g.cat) && compIco(g.kind, g.cat);
-        if (gico) { var gi = document.createElement("img"); gi.className = "gi-ico"; gi.alt = ""; gi.src = gico; gi.dataset.compico = g.kind; gi.dataset.compcat = g.cat; b.appendChild(gi); }
+        if (gico) { var gi = document.createElement("img"); gi.className = "gi-ico"; gi.alt = ""; gi.src = gico; gi.dataset.compico = g.kind || ""; gi.dataset.compcat = g.cat; b.appendChild(gi); }
+        else if (CATS.indexOf(g.cat) >= 0) { var gc = document.createElement("img"); gc.className = "gi-ico"; gc.alt = ""; gc.src = iconSrc(g.cat); gc.dataset.icon = g.cat; b.appendChild(gc); }
         b.type = "button";
         b.setAttribute("aria-label", t("gf_edit_aria") + ": " + g.brand + " " + g.name);
         var main = el("span", "gi-main");
@@ -2439,7 +2443,8 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       if (gArch[cat]) archd.forEach(function (g) {
         var b = el("button", "gear-item archived"); b.type = "button";
         var u = hasPick(g.cat) && compIco(g.kind, g.cat);
-        if (u) { var gi = document.createElement("img"); gi.className = "gi-ico"; gi.alt = ""; gi.src = u; gi.dataset.compico = g.kind; gi.dataset.compcat = g.cat; b.appendChild(gi); }
+        if (u) { var gi = document.createElement("img"); gi.className = "gi-ico"; gi.alt = ""; gi.src = u; gi.dataset.compico = g.kind || ""; gi.dataset.compcat = g.cat; b.appendChild(gi); }
+        else if (CATS.indexOf(g.cat) >= 0) { var gc = document.createElement("img"); gc.className = "gi-ico"; gc.alt = ""; gc.src = iconSrc(g.cat); gc.dataset.icon = g.cat; b.appendChild(gc); }
         var main = el("span", "gi-main");
         if (g.kind) main.appendChild(el("span", "gi-kind", g.kind));
         main.appendChild(el("b", null, [g.brand, g.name].filter(Boolean).join(" ").replace(/-/g, "\u2011")));
