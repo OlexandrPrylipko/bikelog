@@ -1782,7 +1782,10 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     if (!b) return;
     odoId = id; opener = document.activeElement;
     $("odo-input").value = b.odo ? String(b.odo) : "";
-    gsRides = null; $("gsync").hidden = !garminOn; $("gs-btn").hidden = false; $("gs-btn").disabled = false;
+    gsRides = null; $("gsync").hidden = !garminOn;
+    if (!garminOn && window.BikelogCloud && BikelogCloud.garmin && BikelogCloud.user && BikelogCloud.user()) {
+      BikelogCloud.garmin({ probe: true }).then(function (r) { garminOn = !!(r && r.ok); if (garminOn && !odoOverlay.hidden) $("gsync").hidden = false; }, function () {});
+    } $("gs-btn").hidden = false; $("gs-btn").disabled = false;
     $("gs-msg").hidden = true; $("gs-list").hidden = true; $("gs-list").textContent = ""; $("gs-sum").hidden = true;
     odoOverlay.hidden = false;
   }
