@@ -419,20 +419,6 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 .ah-meta span + span::before { content: "\00a0·\00a0"; }
 .ah-meta span { color: var(--fg); font-weight: 600; }
 .bike-archlist { gap: 12px; }
-.gsync { display: flex; flex-direction: column; gap: 10px; }
-.gsync[hidden], .gs-btn[hidden], .gs-msg[hidden], .gs-list[hidden], .gs-sum[hidden] { display: none !important; }
-.gs-btn { width: 100%; color: var(--accent); border-radius: 12px; }
-.gs-btn:disabled { opacity: .6; }
-.gs-msg { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
-.gs-list { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; }
-.gs-row { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); cursor: pointer; }
-.gs-row input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
-.gs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.gs-main b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gs-main small { color: var(--muted); font-size: 13px; }
-.gs-km { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gs-sum { margin: 0; text-align: center; font-weight: 600; color: var(--accent); }
-
 .arch-per { display: block; color: var(--fg); font-weight: 600; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .arch-since { display: block; font-size: 13px; margin-top: 1px; }
 .brow-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 18px; }
@@ -842,12 +828,6 @@ input.pick { cursor: pointer; caret-color: transparent; padding-right: 40px !imp
       <label for="odo-input" data-i18n="odo_field">Пробіг, км</label>
       <input id="odo-input" type="number" inputmode="numeric" min="0" max="999999" step="1" required data-i18n-ph="ph_odo" placeholder="2713">
     </div>
-    <div class="gsync" id="gsync" hidden>
-      <button type="button" class="btn gs-btn" id="gs-btn" data-i18n="gs_btn">Підтягнути з Garmin</button>
-      <p class="gs-msg" id="gs-msg" hidden></p>
-      <div class="gs-list" id="gs-list" hidden></div>
-      <p class="gs-sum" id="gs-sum" hidden></p>
-    </div>
     <div class="actions">
       <button type="submit" class="btn primary" data-i18n="save">Зберегти</button>
     </div>
@@ -1006,7 +986,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       theme: "Тема", th_light: "Світла", th_dark: "Темна", settings: "Налаштування", privacy: "Політика конфіденційності", about: "Про додаток", ab_desc: "Облік велосипеда: пробіг, сервіс і спорядження", ab_ver: "Версія", ab_alpha: "альфа", ab_data: "Дані", ab_data_v: "Зберігаються на цьому пристрої", ab_safari: "«Поділитися» → «На початковий екран»", ab_chrome: "Меню ⋮ → «Додати на головний екран» або «Встановити застосунок»", ab_author: "Автор", ph_brand: "Merida", ph_model: "Silex 700", ph_odo: "2713", ph_gbrand: "Shimano", ph_gname: "Deore M6200", ph_price: "69,99", currency: "Валюта", cur_note: "Змінюється лише знак у сумах — самі числа не перераховуються.", language: "Мова", close: "Закрити", th_system: "Як у системі", done: "Готово", sections: "Розділи",
       sv_title: "Поки нічого ремонтувати!", sv_t1: "Тут відображатиметься історія обслуговування Вашого велосипеда: заміна деталей, ремонт, технічні огляди та планове ТО.", sv_t2: "Додайте велосипед, щоб вести історію сервісу та не пропускати важливі роботи.",
       gr_title: "Ваше спорядження чекає!", gr_t1: "Тут зберігатимуться всі Ваші покупки для велосипеда: компоненти, екіпірування, аксесуари, інструменти та електроніка.", gr_t2: "Додайте велосипед, щоб вести облік покупок та витрат.", gr_add: "+ Додати спорядження",
-      cost_label: "Витрати", cost_add: "+ Витрата", cost_hint: "Тут з’являться витрати на цей велосипед: компоненти, екіпірування, аксесуари, інструменти та інше. Натисніть «+», щоб додати першу покупку.", cost_sum: "Разом", arch_title: "Архів велосипедів", gs_btn: "Підтягнути з Garmin", gs_load: "Завантажую заїзди…", gs_none: "Нових заїздів з Garmin немає.", gs_key: "Ключ Garmin недійсний або прострочений. Створіть новий у Garmin Connect і оновіть секрет у Supabase.", gs_forb: "Синхронізація з Garmin недоступна для цього акаунта.", gs_err: "Не вдалося отримати дані з Garmin. Спробуйте пізніше.", gs_sum: "Буде додано: {n} км", gs_indoor: "трейнер", arch_until: "до", mon_s: "січ.,лют.,бер.,квіт.,трав.,черв.,лип.,серп.,вер.,жовт.,лист.,груд.", add_bike: "Додати велосипед", arch_used: "У користуванні", arch_km: "Пробіг", arch_spent: "Витрачено", arch_hist: "Історія компонентів", arch_cur: "до архівації", u_y: "р.", u_m: "міс.", u_d: "дн.", arch_empty: "В архіві поки немає велосипедів.", back: "Назад", arch_bike: "В архів", arch_restore: "Відновити", arch_since: "В архіві з", cf_t_arch: "Перенести в архів?", cf_arch: "«{n}» зникне зі списку велосипедів разом зі своїми компонентами. Історія та витрати збережуться, і велосипед можна буде відновити з архіву.", acc_hint: "Увійдіть, щоб зберігати дані в хмарі та синхронізувати їх між пристроями.", acc_signin: "Увійти через Google", acc_signout: "Вийти", acc_ok: "Синхронізовано", acc_wait: "Синхронізація…", acc_pending: "Очікує відправки: {n}", acc_offline: "Немає інтернету, зміни відправляться пізніше", acc_err: "Помилка синхронізації", cf_t_out: "Вийти з акаунта?", cf_out: "Дані залишаться в хмарі. З цього пристрою буде видалено локальну копію, а після входу вона завантажиться знову.", cf_out_pending: "Ще {n} змін не встигли відправитися в хмару. Якщо вийти зараз, вони загубляться.", cf_out_btn: "Вийти", cost_personal: "Персональні витрати", cost_shared: "Спільні витрати", stats_title: "Загальна статистика", stats_personal: "Персональні {n}", stats_shared: "Спільні", stats_all: "Усі витрати", cost_label_bike: "Витрати на {n}", cost_label_all: "Спільні витрати для всіх велосипедів", cost_label_two: "Спільні витрати для обох велосипедів", cost_hint_all: "Тут з’являться покупки з позначкою «Використовувати для всіх велосипедів».", cost_none: "Поки немає витрат", show_all: "Показати всі", show_less: "Згорнути", svc_add: "+ Додати обслуговування", del_item: "Видалити", pick_cat: "Що додаємо?", gf_brand: "Виробник", gf_name: "Назва", gf_kind: "Тип", gf_qty: "К-сть", comp_add: "+ Деталь", gf_replace: "Встановити нову", gf_newpart: "Нова деталь", arch: "Архів", st_removed: "Знято", type_pick: "Тип велосипеда", pick_bike: "Обрати велосипед", pk_custom: "Інше…", pk_custom_ph: "Назва типу", pk_ok: "Готово", comp_type: "Тип компонента", gf_shared: "Використовувати для всіх велосипедів", tool_type: "Тип інструмента", care_type: "Тип засобу", kit_type: "Тип екіпірування", acc_type: "Тип аксесуара", el_type: "Тип пристрою", gf_inst: "Встановлено", gf_instodo: "Пробіг велика, км", st_spare: "Запасна", st_inst: "Встановлено", st_km: "Пробіг", pick_short: "Обрати", gf_dup: "Дублювати", ph_gkind: "Велокасета", gf_date: "Дата купівлі", gf_price: "Вартість", gf_title_edit: "Редагувати", gf_edit_aria: "Редагувати",
+      cost_label: "Витрати", cost_add: "+ Витрата", cost_hint: "Тут з’являться витрати на цей велосипед: компоненти, екіпірування, аксесуари, інструменти та інше. Натисніть «+», щоб додати першу покупку.", cost_sum: "Разом", arch_title: "Архів велосипедів", arch_until: "до", mon_s: "січ.,лют.,бер.,квіт.,трав.,черв.,лип.,серп.,вер.,жовт.,лист.,груд.", add_bike: "Додати велосипед", arch_used: "У користуванні", arch_km: "Пробіг", arch_spent: "Витрачено", arch_hist: "Історія компонентів", arch_cur: "до архівації", u_y: "р.", u_m: "міс.", u_d: "дн.", arch_empty: "В архіві поки немає велосипедів.", back: "Назад", arch_bike: "В архів", arch_restore: "Відновити", arch_since: "В архіві з", cf_t_arch: "Перенести в архів?", cf_arch: "«{n}» зникне зі списку велосипедів разом зі своїми компонентами. Історія та витрати збережуться, і велосипед можна буде відновити з архіву.", acc_hint: "Увійдіть, щоб зберігати дані в хмарі та синхронізувати їх між пристроями.", acc_signin: "Увійти через Google", acc_signout: "Вийти", acc_ok: "Синхронізовано", acc_wait: "Синхронізація…", acc_pending: "Очікує відправки: {n}", acc_offline: "Немає інтернету, зміни відправляться пізніше", acc_err: "Помилка синхронізації", cf_t_out: "Вийти з акаунта?", cf_out: "Дані залишаться в хмарі. З цього пристрою буде видалено локальну копію, а після входу вона завантажиться знову.", cf_out_pending: "Ще {n} змін не встигли відправитися в хмару. Якщо вийти зараз, вони загубляться.", cf_out_btn: "Вийти", cost_personal: "Персональні витрати", cost_shared: "Спільні витрати", stats_title: "Загальна статистика", stats_personal: "Персональні {n}", stats_shared: "Спільні", stats_all: "Усі витрати", cost_label_bike: "Витрати на {n}", cost_label_all: "Спільні витрати для всіх велосипедів", cost_label_two: "Спільні витрати для обох велосипедів", cost_hint_all: "Тут з’являться покупки з позначкою «Використовувати для всіх велосипедів».", cost_none: "Поки немає витрат", show_all: "Показати всі", show_less: "Згорнути", svc_add: "+ Додати обслуговування", del_item: "Видалити", pick_cat: "Що додаємо?", gf_brand: "Виробник", gf_name: "Назва", gf_kind: "Тип", gf_qty: "К-сть", comp_add: "+ Деталь", gf_replace: "Встановити нову", gf_newpart: "Нова деталь", arch: "Архів", st_removed: "Знято", type_pick: "Тип велосипеда", pick_bike: "Обрати велосипед", pk_custom: "Інше…", pk_custom_ph: "Назва типу", pk_ok: "Готово", comp_type: "Тип компонента", gf_shared: "Використовувати для всіх велосипедів", tool_type: "Тип інструмента", care_type: "Тип засобу", kit_type: "Тип екіпірування", acc_type: "Тип аксесуара", el_type: "Тип пристрою", gf_inst: "Встановлено", gf_instodo: "Пробіг велика, км", st_spare: "Запасна", st_inst: "Встановлено", st_km: "Пробіг", pick_short: "Обрати", gf_dup: "Дублювати", ph_gkind: "Велокасета", gf_date: "Дата купівлі", gf_price: "Вартість", gf_title_edit: "Редагувати", gf_edit_aria: "Редагувати",
       cs_comp: "Компонент", cs_comp_h: "Ланцюг, касета, покришки",
       cs_kit: "Екіпірування", cs_kit_h: "Шолом, одяг, взуття",
       cs_acc: "Аксесуар", cs_acc_h: "Фляга, сумка, ліхтар",
@@ -1041,7 +1021,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       theme: "Theme", th_light: "Light", th_dark: "Dark", settings: "Settings", privacy: "Privacy policy", about: "About", ab_desc: "Bike log: mileage, service and gear", ab_ver: "Version", ab_alpha: "alpha", ab_data: "Data", ab_data_v: "Stored on this device", ab_safari: "Share → “Add to Home Screen”", ab_chrome: "Menu ⋮ → “Add to Home screen” or “Install app”", ab_author: "Author", ph_brand: "Merida", ph_model: "Silex 700", ph_odo: "2713", ph_gbrand: "Shimano", ph_gname: "Deore M6200", ph_price: "69.99", currency: "Currency", cur_note: "Only the sign in amounts changes — the numbers are not converted.", language: "Language", close: "Close", th_system: "System", done: "Done", sections: "Sections",
       sv_title: "Nothing to fix yet!", sv_t1: "Your bike's service history will appear here: part replacements, repairs, inspections and scheduled maintenance.", sv_t2: "Add a bike to keep its service history and never miss important work.",
       gr_title: "Your gear awaits!", gr_t1: "All your bike purchases will live here: components, apparel, accessories, tools and electronics.", gr_t2: "Add a bike to track purchases and spending.", gr_add: "+ Add gear",
-      cost_label: "Expenses", cost_add: "+ Expense", cost_hint: "Spending on this bike will appear here: components, apparel, accessories, tools and more. Tap “+” to add your first purchase.", cost_sum: "Total", arch_title: "Bike archive", gs_btn: "Pull from Garmin", gs_load: "Loading rides…", gs_none: "No new Garmin rides.", gs_key: "The Garmin key is invalid or expired. Create a new one in Garmin Connect and update the Supabase secret.", gs_forb: "Garmin sync is not available for this account.", gs_err: "Couldn’t get data from Garmin. Try again later.", gs_sum: "Will be added: {n} km", gs_indoor: "trainer", arch_until: "until", mon_s: "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec", add_bike: "Add bike", arch_used: "In use", arch_km: "Distance", arch_spent: "Spent", arch_hist: "Component history", arch_cur: "until archived", u_y: "y", u_m: "mo", u_d: "d", arch_empty: "No archived bikes yet.", back: "Back", arch_bike: "Archive", arch_restore: "Restore", arch_since: "Archived on", cf_t_arch: "Move to archive?", cf_arch: "“{n}” will disappear from your bikes together with its components. Its history and expenses are kept, and you can restore it from the archive.", acc_hint: "Sign in to keep your data in the cloud and sync it across devices.", acc_signin: "Sign in with Google", acc_signout: "Sign out", acc_ok: "Synced", acc_wait: "Syncing…", acc_pending: "Waiting to upload: {n}", acc_offline: "Offline, changes will upload later", acc_err: "Sync error", cf_t_out: "Sign out?", cf_out: "Your data stays in the cloud. The local copy is removed from this device and loads again after you sign in.", cf_out_pending: "{n} changes have not reached the cloud yet. If you sign out now, they will be lost.", cf_out_btn: "Sign out", cost_personal: "Personal expenses", cost_shared: "Shared expenses", stats_title: "Overall stats", stats_personal: "Personal · {n}", stats_shared: "Shared", stats_all: "All expenses", cost_label_bike: "Expenses for {n}", cost_label_all: "Shared expenses for all bikes", cost_label_two: "Shared expenses for both bikes", cost_hint_all: "Purchases marked “Use for all bikes” will appear here.", cost_none: "No expenses yet", show_all: "Show all", show_less: "Show less", svc_add: "+ Add service", del_item: "Delete", pick_cat: "What are you adding?", gf_brand: "Manufacturer", gf_name: "Name", gf_kind: "Type", gf_qty: "Qty", comp_add: "+ Part", gf_replace: "Install new", gf_newpart: "New part", arch: "Archive", st_removed: "Removed", type_pick: "Bike type", pick_bike: "Choose bike", pk_custom: "Other…", pk_custom_ph: "Type name", pk_ok: "Done", comp_type: "Component type", gf_shared: "Use for all bikes", tool_type: "Tool type", care_type: "Product type", kit_type: "Apparel type", acc_type: "Accessory type", el_type: "Device type", gf_inst: "Installed", gf_instodo: "Bike odometer, km", st_spare: "Spare", st_inst: "Installed", st_km: "Mileage", pick_short: "Pick", gf_dup: "Duplicate", ph_gkind: "Cassette", gf_date: "Purchase date", gf_price: "Price", gf_title_edit: "Edit", gf_edit_aria: "Edit",
+      cost_label: "Expenses", cost_add: "+ Expense", cost_hint: "Spending on this bike will appear here: components, apparel, accessories, tools and more. Tap “+” to add your first purchase.", cost_sum: "Total", arch_title: "Bike archive", arch_until: "until", mon_s: "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec", add_bike: "Add bike", arch_used: "In use", arch_km: "Distance", arch_spent: "Spent", arch_hist: "Component history", arch_cur: "until archived", u_y: "y", u_m: "mo", u_d: "d", arch_empty: "No archived bikes yet.", back: "Back", arch_bike: "Archive", arch_restore: "Restore", arch_since: "Archived on", cf_t_arch: "Move to archive?", cf_arch: "“{n}” will disappear from your bikes together with its components. Its history and expenses are kept, and you can restore it from the archive.", acc_hint: "Sign in to keep your data in the cloud and sync it across devices.", acc_signin: "Sign in with Google", acc_signout: "Sign out", acc_ok: "Synced", acc_wait: "Syncing…", acc_pending: "Waiting to upload: {n}", acc_offline: "Offline, changes will upload later", acc_err: "Sync error", cf_t_out: "Sign out?", cf_out: "Your data stays in the cloud. The local copy is removed from this device and loads again after you sign in.", cf_out_pending: "{n} changes have not reached the cloud yet. If you sign out now, they will be lost.", cf_out_btn: "Sign out", cost_personal: "Personal expenses", cost_shared: "Shared expenses", stats_title: "Overall stats", stats_personal: "Personal · {n}", stats_shared: "Shared", stats_all: "All expenses", cost_label_bike: "Expenses for {n}", cost_label_all: "Shared expenses for all bikes", cost_label_two: "Shared expenses for both bikes", cost_hint_all: "Purchases marked “Use for all bikes” will appear here.", cost_none: "No expenses yet", show_all: "Show all", show_less: "Show less", svc_add: "+ Add service", del_item: "Delete", pick_cat: "What are you adding?", gf_brand: "Manufacturer", gf_name: "Name", gf_kind: "Type", gf_qty: "Qty", comp_add: "+ Part", gf_replace: "Install new", gf_newpart: "New part", arch: "Archive", st_removed: "Removed", type_pick: "Bike type", pick_bike: "Choose bike", pk_custom: "Other…", pk_custom_ph: "Type name", pk_ok: "Done", comp_type: "Component type", gf_shared: "Use for all bikes", tool_type: "Tool type", care_type: "Product type", kit_type: "Apparel type", acc_type: "Accessory type", el_type: "Device type", gf_inst: "Installed", gf_instodo: "Bike odometer, km", st_spare: "Spare", st_inst: "Installed", st_km: "Mileage", pick_short: "Pick", gf_dup: "Duplicate", ph_gkind: "Cassette", gf_date: "Purchase date", gf_price: "Price", gf_title_edit: "Edit", gf_edit_aria: "Edit",
       cs_comp: "Component", cs_comp_h: "Chain, cassette, tires",
       cs_kit: "Apparel", cs_kit_h: "Helmet, clothing, shoes",
       cs_acc: "Accessory", cs_acc_h: "Bottle, bag, light",
@@ -1782,68 +1762,8 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     if (!b) return;
     odoId = id; opener = document.activeElement;
     $("odo-input").value = b.odo ? String(b.odo) : "";
-    gsRides = null; $("gsync").hidden = !garminOn;
-    if (!garminOn && window.BikelogCloud && BikelogCloud.garmin && BikelogCloud.user && BikelogCloud.user()) {
-      BikelogCloud.garmin({ probe: true }).then(function (r) { garminOn = !!(r && r.ok); if (garminOn && !odoOverlay.hidden) $("gsync").hidden = false; }, function () {});
-    } $("gs-btn").hidden = false; $("gs-btn").disabled = false;
-    $("gs-msg").hidden = true; $("gs-list").hidden = true; $("gs-list").textContent = ""; $("gs-sum").hidden = true;
     odoOverlay.hidden = false;
   }
-  /* Garmin Personal API (GitHub build, owner only) */
-  var garminOn = false, gsRides = null;
-  (function () {
-    var C = window.BikelogCloud;
-    if (!C || !C.garmin) return;
-    C.ready.then(function () {
-      if (!C.user()) return;
-      C.garmin({ probe: true }).then(function (r) { garminOn = !!(r && r.ok); }, function () {});
-    });
-  })();
-  function gSkip(v) {
-    try { if (v) { localStorage.setItem("bikelog-gskip", JSON.stringify(v)); return v; } return JSON.parse(localStorage.getItem("bikelog-gskip") || "[]"); } catch (e) { return v || []; }
-  }
-  function gsMsg(txt) { $("gs-msg").textContent = txt; $("gs-msg").hidden = !txt; }
-  function gsTotal() {
-    var b = bikes.filter(function (x) { return x.id === odoId; })[0]; if (!b || !gsRides) return;
-    var add = gsRides.reduce(function (a, r) { return a + (r.on ? r.km : 0); }, 0);
-    $("odo-input").value = String(Math.round((b.odo || 0) + add));
-    $("gs-sum").textContent = t("gs_sum").replace("{n}", (Math.round(add * 10) / 10).toLocaleString(t("loc")));
-    $("gs-sum").hidden = false;
-  }
-  $("gs-btn").addEventListener("click", function () {
-    var b = bikes.filter(function (x) { return x.id === odoId; })[0]; if (!b) return;
-    var btn = $("gs-btn"); btn.disabled = true; gsMsg(t("gs_load"));
-    var d = new Date(Date.now() - 90 * 864e5);
-    var from = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-    window.BikelogCloud.garmin({ from: from }).then(function (res) {
-      btn.disabled = false;
-      var used = {}; allBikes().forEach(function (x) { (x.garmin || []).forEach(function (id) { used[id] = 1; }); });
-      gSkip().forEach(function (id) { used[id] = 1; });
-      var rides = ((res && res.rides) || []).filter(function (r) { return !used[r.id] && r.km > 0; });
-      rides.sort(function (x, y) { return (y.date + y.time).localeCompare(x.date + x.time); });
-      if (!rides.length) { gsMsg(t("gs_none")); return; }
-      gsMsg(""); btn.hidden = true;
-      gsRides = rides.map(function (r) { return { id: r.id, km: r.km, on: !r.indoor && r.date > (b.odoDate || "") }; });
-      var list = $("gs-list"); list.textContent = "";
-      rides.forEach(function (r, i) {
-        var row = el("label", "gs-row");
-        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = gsRides[i].on;
-        cb.addEventListener("change", function () { gsRides[i].on = cb.checked; gsTotal(); });
-        row.appendChild(cb);
-        var m = el("span", "gs-main");
-        m.appendChild(el("b", null, r.name || r.type));
-        m.appendChild(el("small", null, r.date.split("-").reverse().join(".") + (r.time ? " " + r.time : "") + (r.indoor ? " · " + t("gs_indoor") : "")));
-        row.appendChild(m);
-        row.appendChild(el("span", "gs-km", r.km.toLocaleString(t("loc")) + " " + t("km")));
-        list.appendChild(row);
-      });
-      list.hidden = false; gsTotal();
-    }, function (e) {
-      btn.disabled = false;
-      var m = e && e.message || "";
-      gsMsg(t(m === "key_invalid" || m === "no_key" ? "gs_key" : m === "forbidden" ? "gs_forb" : "gs_err"));
-    });
-  });
   function closeOdo() { odoOverlay.hidden = true; if (opener && opener.focus) opener.focus(); }
   $("odo-cancel").addEventListener("click", closeOdo);
   odoOverlay.addEventListener("click", function (e) { if (e.target === odoOverlay) closeOdo(); });
@@ -1851,17 +1771,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     e.preventDefault();
     var v = Math.round(Number($("odo-input").value));
     if (!isFinite(v) || v < 0) return;
-    bikes.forEach(function (b) {
-      if (b.id !== odoId) return;
-      b.odo = v; b.odoDate = todayISO();
-      if (gsRides) {
-        var on = gsRides.filter(function (r) { return r.on; }).map(function (r) { return r.id; });
-        var off = gsRides.filter(function (r) { return !r.on; }).map(function (r) { return r.id; });
-        if (on.length) b.garmin = (b.garmin || []).concat(on).slice(-300);
-        if (off.length) { var sk = gSkip(); gSkip(sk.concat(off).slice(-500)); }
-      }
-    });
-    gsRides = null;
+    bikes.forEach(function (b) { if (b.id === odoId) { b.odo = v; b.odoDate = todayISO(); } });
     persist(); renderBikes(); closeOdo();
   });
   document.addEventListener("keydown", function (e) {
@@ -2029,7 +1939,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.12";
+  var APP_VERSION = "0.1.13";
   /* keyboard open → drop the bottom safe-area padding in sheets */
   (function () {
     var root = document.documentElement, vv = window.visualViewport;

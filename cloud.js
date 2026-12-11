@@ -217,18 +217,6 @@
       [CK, QK, SK, OK].concat(APP_KEYS).forEach(ls.del);
       location.reload();
     },
-    flush: flush,
-    // Garmin Personal API (owner only): {probe:true} → {ok}, {from:'YYYY-MM-DD'} → {rides:[...]}
-    garmin: async function (body) {
-      await ready;
-      if (!user) throw new Error("signed_out");
-      var r = await sb.functions.invoke("garmin-sync", { body: body || {} });
-      if (r.error) {
-        var msg = r.error.message || "error";
-        try { var j = await r.error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
-        throw new Error(msg);
-      }
-      return r.data;
-    }
+    flush: flush
   };
 })();
