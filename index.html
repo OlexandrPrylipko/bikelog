@@ -496,6 +496,18 @@ input.pick { cursor: pointer; caret-color: transparent; padding-right: 40px !imp
 
 /* settings: rows like CarLOG */
 .set-card { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.acc-card { padding: 14px; }
+.acc-card[hidden], .acc-card [hidden] { display: none !important; }
+.acc-out p { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.acc-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; }
+.acc-google svg { width: 20px; height: 20px; flex: none; }
+.acc-in { display: flex; align-items: center; gap: 12px; }
+.acc-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.acc-who b, .acc-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-who small { color: var(--muted); font-size: 14px; }
+.acc-st { margin-top: 2px; }
+.acc-st.ok { color: var(--accent); }
+.acc-st.err { color: var(--danger); }
 .set-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 16px; min-height: 52px; background: none; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .set-row span { flex: 1; }
 .set-row + .set-row { border-top: 1px solid var(--line); }
@@ -559,6 +571,8 @@ input.pick { cursor: pointer; caret-color: transparent; padding-right: 40px !imp
 .cost-hint { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; padding: 14px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; }
 .cost-card { cursor: pointer; }
 </style>
+<script src="supabase.js"></script>
+<script src="cloud.js"></script>
 </head>
 <body>
 
@@ -728,6 +742,16 @@ input.pick { cursor: pointer; caret-color: transparent; padding-right: 40px !imp
 <div class="overlay" id="set-overlay" hidden>
   <div class="sheet" id="set-sheet" role="dialog" aria-modal="true" aria-labelledby="set-title">
     <div class="set-head"><span class="set-ico" id="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><h2 id="set-title" data-i18n="settings">Налаштування</h2><button type="button" class="x-btn" id="set-close" data-i18n-aria="close" aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <section class="set-card acc-card" id="set-acc" hidden>
+      <div class="acc-out" id="acc-out">
+        <p data-i18n="acc_hint">Увійдіть, щоб зберігати дані в хмарі та синхронізувати їх між пристроями.</p>
+        <button type="button" class="btn acc-google" id="acc-signin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i18n="acc_signin">Увійти через Google</span></button>
+      </div>
+      <div class="acc-in" id="acc-in" hidden>
+        <div class="acc-who"><b id="acc-name"></b><small id="acc-mail"></small><small class="acc-st" id="acc-st"></small></div>
+        <button type="button" class="btn" id="acc-signout" data-i18n="acc_signout">Вийти</button>
+      </div>
+    </section>
     <section class="set-card" id="set-main">
       <button type="button" class="set-row" id="row-cur"><span data-i18n="currency">Валюта</span><b id="val-cur"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="set-row" id="row-lang"><span data-i18n="language">Мова</span><b id="val-lang"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -905,7 +929,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       theme: "Тема", th_light: "Світла", th_dark: "Темна", settings: "Налаштування", privacy: "Політика конфіденційності", about: "Про додаток", ab_desc: "Облік велосипеда: пробіг, сервіс і спорядження", ab_ver: "Версія", ab_alpha: "альфа", ab_data: "Дані", ab_data_v: "Зберігаються на цьому пристрої", ab_safari: "«Поділитися» → «На початковий екран»", ab_chrome: "Меню ⋮ → «Додати на головний екран» або «Встановити застосунок»", ab_author: "Автор", ph_brand: "Merida", ph_model: "Silex 700", ph_odo: "2713", ph_gbrand: "Shimano", ph_gname: "Deore M6200", ph_price: "69,99", currency: "Валюта", cur_note: "Змінюється лише знак у сумах — самі числа не перераховуються.", language: "Мова", close: "Закрити", th_system: "Як у системі", done: "Готово", sections: "Розділи",
       sv_title: "Поки нічого ремонтувати!", sv_t1: "Тут відображатиметься історія обслуговування Вашого велосипеда: заміна деталей, ремонт, технічні огляди та планове ТО.", sv_t2: "Додайте велосипед, щоб вести історію сервісу та не пропускати важливі роботи.",
       gr_title: "Ваше спорядження чекає!", gr_t1: "Тут зберігатимуться всі Ваші покупки для велосипеда: компоненти, екіпірування, аксесуари, інструменти та електроніка.", gr_t2: "Додайте велосипед, щоб вести облік покупок та витрат.", gr_add: "+ Додати спорядження",
-      cost_label: "Витрати", cost_add: "+ Витрата", cost_hint: "Тут з’являться витрати на цей велосипед: компоненти, екіпірування, аксесуари, інструменти та інше. Натисніть «+», щоб додати першу покупку.", cost_sum: "Разом", cost_personal: "Персональні витрати", cost_shared: "Спільні витрати", stats_title: "Загальна статистика", stats_personal: "Персональні {n}", stats_shared: "Спільні", stats_all: "Усі витрати", cost_label_bike: "Витрати на {n}", cost_label_all: "Спільні витрати для всіх велосипедів", cost_label_two: "Спільні витрати для обох велосипедів", cost_hint_all: "Тут з’являться покупки з позначкою «Використовувати для всіх велосипедів».", cost_none: "Поки немає витрат", show_all: "Показати всі", show_less: "Згорнути", svc_add: "+ Додати обслуговування", del_item: "Видалити", pick_cat: "Що додаємо?", gf_brand: "Виробник", gf_name: "Назва", gf_kind: "Тип", gf_qty: "К-сть", comp_add: "+ Деталь", gf_replace: "Встановити нову", gf_newpart: "Нова деталь", arch: "Архів", st_removed: "Знято", type_pick: "Тип велосипеда", pick_bike: "Обрати велосипед", pk_custom: "Інше…", pk_custom_ph: "Назва типу", pk_ok: "Готово", comp_type: "Тип компонента", gf_shared: "Використовувати для всіх велосипедів", tool_type: "Тип інструмента", care_type: "Тип засобу", kit_type: "Тип екіпірування", acc_type: "Тип аксесуара", el_type: "Тип пристрою", gf_inst: "Встановлено", gf_instodo: "Пробіг велика, км", st_spare: "Запасна", st_inst: "Встановлено", st_km: "Пробіг", pick_short: "Обрати", gf_dup: "Дублювати", ph_gkind: "Велокасета", gf_date: "Дата купівлі", gf_price: "Вартість", gf_title_edit: "Редагувати", gf_edit_aria: "Редагувати",
+      cost_label: "Витрати", cost_add: "+ Витрата", cost_hint: "Тут з’являться витрати на цей велосипед: компоненти, екіпірування, аксесуари, інструменти та інше. Натисніть «+», щоб додати першу покупку.", cost_sum: "Разом", acc_hint: "Увійдіть, щоб зберігати дані в хмарі та синхронізувати їх між пристроями.", acc_signin: "Увійти через Google", acc_signout: "Вийти", acc_ok: "Синхронізовано", acc_wait: "Синхронізація…", acc_pending: "Очікує відправки: {n}", acc_offline: "Немає інтернету, зміни відправляться пізніше", acc_err: "Помилка синхронізації", cf_t_out: "Вийти з акаунта?", cf_out: "Дані залишаться в хмарі. З цього пристрою буде видалено локальну копію, а після входу вона завантажиться знову.", cf_out_pending: "Ще {n} змін не встигли відправитися в хмару. Якщо вийти зараз, вони загубляться.", cf_out_btn: "Вийти", cost_personal: "Персональні витрати", cost_shared: "Спільні витрати", stats_title: "Загальна статистика", stats_personal: "Персональні {n}", stats_shared: "Спільні", stats_all: "Усі витрати", cost_label_bike: "Витрати на {n}", cost_label_all: "Спільні витрати для всіх велосипедів", cost_label_two: "Спільні витрати для обох велосипедів", cost_hint_all: "Тут з’являться покупки з позначкою «Використовувати для всіх велосипедів».", cost_none: "Поки немає витрат", show_all: "Показати всі", show_less: "Згорнути", svc_add: "+ Додати обслуговування", del_item: "Видалити", pick_cat: "Що додаємо?", gf_brand: "Виробник", gf_name: "Назва", gf_kind: "Тип", gf_qty: "К-сть", comp_add: "+ Деталь", gf_replace: "Встановити нову", gf_newpart: "Нова деталь", arch: "Архів", st_removed: "Знято", type_pick: "Тип велосипеда", pick_bike: "Обрати велосипед", pk_custom: "Інше…", pk_custom_ph: "Назва типу", pk_ok: "Готово", comp_type: "Тип компонента", gf_shared: "Використовувати для всіх велосипедів", tool_type: "Тип інструмента", care_type: "Тип засобу", kit_type: "Тип екіпірування", acc_type: "Тип аксесуара", el_type: "Тип пристрою", gf_inst: "Встановлено", gf_instodo: "Пробіг велика, км", st_spare: "Запасна", st_inst: "Встановлено", st_km: "Пробіг", pick_short: "Обрати", gf_dup: "Дублювати", ph_gkind: "Велокасета", gf_date: "Дата купівлі", gf_price: "Вартість", gf_title_edit: "Редагувати", gf_edit_aria: "Редагувати",
       cs_comp: "Компонент", cs_comp_h: "Ланцюг, касета, покришки",
       cs_kit: "Екіпірування", cs_kit_h: "Шолом, одяг, взуття",
       cs_acc: "Аксесуар", cs_acc_h: "Фляга, сумка, ліхтар",
@@ -940,7 +964,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       theme: "Theme", th_light: "Light", th_dark: "Dark", settings: "Settings", privacy: "Privacy policy", about: "About", ab_desc: "Bike log: mileage, service and gear", ab_ver: "Version", ab_alpha: "alpha", ab_data: "Data", ab_data_v: "Stored on this device", ab_safari: "Share → “Add to Home Screen”", ab_chrome: "Menu ⋮ → “Add to Home screen” or “Install app”", ab_author: "Author", ph_brand: "Merida", ph_model: "Silex 700", ph_odo: "2713", ph_gbrand: "Shimano", ph_gname: "Deore M6200", ph_price: "69.99", currency: "Currency", cur_note: "Only the sign in amounts changes — the numbers are not converted.", language: "Language", close: "Close", th_system: "System", done: "Done", sections: "Sections",
       sv_title: "Nothing to fix yet!", sv_t1: "Your bike's service history will appear here: part replacements, repairs, inspections and scheduled maintenance.", sv_t2: "Add a bike to keep its service history and never miss important work.",
       gr_title: "Your gear awaits!", gr_t1: "All your bike purchases will live here: components, apparel, accessories, tools and electronics.", gr_t2: "Add a bike to track purchases and spending.", gr_add: "+ Add gear",
-      cost_label: "Expenses", cost_add: "+ Expense", cost_hint: "Spending on this bike will appear here: components, apparel, accessories, tools and more. Tap “+” to add your first purchase.", cost_sum: "Total", cost_personal: "Personal expenses", cost_shared: "Shared expenses", stats_title: "Overall stats", stats_personal: "Personal · {n}", stats_shared: "Shared", stats_all: "All expenses", cost_label_bike: "Expenses for {n}", cost_label_all: "Shared expenses for all bikes", cost_label_two: "Shared expenses for both bikes", cost_hint_all: "Purchases marked “Use for all bikes” will appear here.", cost_none: "No expenses yet", show_all: "Show all", show_less: "Show less", svc_add: "+ Add service", del_item: "Delete", pick_cat: "What are you adding?", gf_brand: "Manufacturer", gf_name: "Name", gf_kind: "Type", gf_qty: "Qty", comp_add: "+ Part", gf_replace: "Install new", gf_newpart: "New part", arch: "Archive", st_removed: "Removed", type_pick: "Bike type", pick_bike: "Choose bike", pk_custom: "Other…", pk_custom_ph: "Type name", pk_ok: "Done", comp_type: "Component type", gf_shared: "Use for all bikes", tool_type: "Tool type", care_type: "Product type", kit_type: "Apparel type", acc_type: "Accessory type", el_type: "Device type", gf_inst: "Installed", gf_instodo: "Bike odometer, km", st_spare: "Spare", st_inst: "Installed", st_km: "Mileage", pick_short: "Pick", gf_dup: "Duplicate", ph_gkind: "Cassette", gf_date: "Purchase date", gf_price: "Price", gf_title_edit: "Edit", gf_edit_aria: "Edit",
+      cost_label: "Expenses", cost_add: "+ Expense", cost_hint: "Spending on this bike will appear here: components, apparel, accessories, tools and more. Tap “+” to add your first purchase.", cost_sum: "Total", acc_hint: "Sign in to keep your data in the cloud and sync it across devices.", acc_signin: "Sign in with Google", acc_signout: "Sign out", acc_ok: "Synced", acc_wait: "Syncing…", acc_pending: "Waiting to upload: {n}", acc_offline: "Offline, changes will upload later", acc_err: "Sync error", cf_t_out: "Sign out?", cf_out: "Your data stays in the cloud. The local copy is removed from this device and loads again after you sign in.", cf_out_pending: "{n} changes have not reached the cloud yet. If you sign out now, they will be lost.", cf_out_btn: "Sign out", cost_personal: "Personal expenses", cost_shared: "Shared expenses", stats_title: "Overall stats", stats_personal: "Personal · {n}", stats_shared: "Shared", stats_all: "All expenses", cost_label_bike: "Expenses for {n}", cost_label_all: "Shared expenses for all bikes", cost_label_two: "Shared expenses for both bikes", cost_hint_all: "Purchases marked “Use for all bikes” will appear here.", cost_none: "No expenses yet", show_all: "Show all", show_less: "Show less", svc_add: "+ Add service", del_item: "Delete", pick_cat: "What are you adding?", gf_brand: "Manufacturer", gf_name: "Name", gf_kind: "Type", gf_qty: "Qty", comp_add: "+ Part", gf_replace: "Install new", gf_newpart: "New part", arch: "Archive", st_removed: "Removed", type_pick: "Bike type", pick_bike: "Choose bike", pk_custom: "Other…", pk_custom_ph: "Type name", pk_ok: "Done", comp_type: "Component type", gf_shared: "Use for all bikes", tool_type: "Tool type", care_type: "Product type", kit_type: "Apparel type", acc_type: "Accessory type", el_type: "Device type", gf_inst: "Installed", gf_instodo: "Bike odometer, km", st_spare: "Spare", st_inst: "Installed", st_km: "Mileage", pick_short: "Pick", gf_dup: "Duplicate", ph_gkind: "Cassette", gf_date: "Purchase date", gf_price: "Price", gf_title_edit: "Edit", gf_edit_aria: "Edit",
       cs_comp: "Component", cs_comp_h: "Chain, cassette, tires",
       cs_kit: "Apparel", cs_kit_h: "Helmet, clothing, shoes",
       cs_acc: "Accessory", cs_acc_h: "Bottle, bag, light",
@@ -1598,6 +1622,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
 
   /* apply language to static markup and redraw dynamic parts */
   function applyLang() {
+    if (typeof renderAcc === "function") try { renderAcc(); } catch (_) {}
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach(function (n) { n.textContent = t(n.getAttribute("data-i18n")); });
     document.querySelectorAll("[data-i18n-ph]").forEach(function (n) { n.placeholder = t(n.getAttribute("data-i18n-ph")); });
@@ -1723,6 +1748,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     setView = v;
     var list = $("opt-list");
     $("set-main").hidden = v !== "main";
+    $("set-acc").hidden = v !== "main" || !window.BikelogCloud;
     var SICO = { cur: '<circle cx="12" cy="12" r="9"/><path d="M15 8.5a4 4 0 1 0 0 7M7 10.5h6M7 13.5h6"/>', lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', theme: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>' };
     if (!$("set-ico").dataset.main) $("set-ico").dataset.main = $("set-ico").innerHTML;
     $("set-ico").innerHTML = v === "main" ? $("set-ico").dataset.main : '<svg viewBox="0 0 24 24" aria-hidden="true">' + SICO[v] + "</svg>";
@@ -1755,7 +1781,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.8";
+  var APP_VERSION = "0.1.9";
   /* keyboard open → drop the bottom safe-area padding in sheets */
   (function () {
     var root = document.documentElement, vv = window.visualViewport;
@@ -1825,26 +1851,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     check();
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
   })();
-  var PRIVACY = {
-    uk: [
-      ["Коротко", "BikeLOG не збирає і не передає Ваші дані третім особам. Немає реклами, аналітики чи трекерів."],
-      ["Що зберігається", "Дані, які Ви вносите самі: велосипеди та їхні фото, пробіг, покупки й ціни, а також налаштування (мова, тема, валюта)."],
-      ["Де зберігається", "Усі дані зберігаються лише у браузері на цьому пристрої. На інші пристрої вони не потрапляють, і автор їх не бачить."],
-      ["Хостинг", "Застосунок розміщено на GitHub Pages. GitHub може обробляти технічні дані запитів (наприклад, IP-адресу) відповідно до власної політики конфіденційності."],
-      ["Видалення", "Видалити дані можна, видаливши велосипеди й записи в застосунку або очистивши дані сайту в налаштуваннях браузера."],
-      ["Зміни", "Якщо з’явиться синхронізація з акаунтом, цю політику буде оновлено до того, як дані почнуть зберігатися поза пристроєм."],
-      ["Контакти", "Питання щодо даних: olexandr.prylipko@gmail.com або Telegram @oprylipko."]
-    ],
-    en: [
-      ["In short", "BikeLOG does not collect your data or share it with third parties. No ads, analytics or trackers."],
-      ["What is stored", "Only what you enter yourself: bikes and their photos, mileage, purchases and prices, plus settings (language, theme, currency)."],
-      ["Where it is stored", "For now all data is stored only in the browser on this device. It does not reach other devices, and the author cannot see it."],
-      ["Hosting", "The app is hosted on GitHub Pages. GitHub may process technical request data (such as IP address) under its own privacy policy."],
-      ["Deletion", "Delete bikes and entries in the app, or clear this site's data in your browser settings."],
-      ["Changes", "If account sync is added, this policy will be updated before any data is stored outside the device."],
-      ["Contact", "Questions about data: olexandr.prylipko@gmail.com or Telegram @oprylipko."]
-    ]
-  };
+  var PRIVACY = {"uk": [["Коротко", "BikeLOG не продає і не передає Ваші дані третім особам. Немає реклами, аналітики чи трекерів."], ["Що зберігається", "Дані, які Ви вносите самі: велосипеди, пробіг, покупки й ціни, а також налаштування (мова, тема, валюта). Якщо Ви входите через Google, зберігаються також Ваші ім’я та email з акаунта Google."], ["Де зберігається", "Без входу всі дані зберігаються лише у браузері на цьому пристрої. Після входу через Google їхня копія зберігається в базі даних Supabase (ЄС, Ірландія) і синхронізується між Вашими пристроями. Доступ до неї маєте лише Ви."], ["Хостинг", "Застосунок розміщено на GitHub Pages. GitHub і Supabase можуть обробляти технічні дані запитів (наприклад, IP-адресу) відповідно до власних політик конфіденційності."], ["Видалення", "Видалити дані можна, видаливши велосипеди й записи в застосунку або кнопкою «Очистити всі дані» в налаштуваннях, зокрема і з хмари. Щоб повністю видалити акаунт, напишіть на email нижче."], ["Зміни", "Про суттєві зміни цієї політики буде повідомлено в застосунку."], ["Контакти", "Питання щодо даних: olexandr.prylipko@gmail.com або Telegram @oprylipko."]], "en": [["In short", "BikeLOG does not sell or share your data with third parties. No ads, analytics or trackers."], ["What is stored", "Only what you enter yourself: bikes, mileage, purchases and prices, plus settings (language, theme, currency). If you sign in with Google, your name and email from the Google account are stored too."], ["Where it is stored", "Without sign-in all data stays only in the browser on this device. After signing in with Google, a copy is stored in a Supabase database (EU, Ireland) and synced across your devices. Only you can access it."], ["Hosting", "The app is hosted on GitHub Pages. GitHub and Supabase may process technical request data (such as IP address) under their own privacy policies."], ["Deletion", "Delete bikes and entries in the app, or use “Erase all data” in settings, which also clears the cloud copy. To delete your account completely, email the address below."], ["Changes", "Significant changes to this policy will be announced in the app."], ["Contact", "Questions about data: olexandr.prylipko@gmail.com or Telegram @oprylipko."]]};
   function privacyCard() {
     var c = el("div", "about-card privacy");
     PRIVACY[lang].forEach(function (p, i) {
@@ -2293,6 +2300,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     gsynced = {};
     var rids = {};
     remote.forEach(function (g) { rids[g.id] = 1; gsynced[g.id] = JSON.stringify(g); });
+    (snap.deleted || []).forEach(function (id) { rids[id] = 1; });
     var extra = first ? gear.filter(function (g) { return !rids[g.id]; }) : [];
     gear = remote.concat(extra);
     saveLocal(); renderGear();
@@ -2303,6 +2311,36 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   applyLang();
   fillBgs();
 
+  /* Google account (GitHub Pages build: cloud.js provides window.BikelogCloud) */
+  function renderAcc() {
+    var C = window.BikelogCloud; if (!C) return;
+    var u = C.user(), st = C.status();
+    $("acc-out").hidden = !!u; $("acc-in").hidden = !u;
+    if (!u) return;
+    var md = u.user_metadata || {};
+    $("acc-name").textContent = md.full_name || md.name || u.email || "";
+    $("acc-mail").textContent = md.full_name || md.name ? (u.email || "") : "";
+    var n = $("acc-st"), cls = "", txt;
+    if (!st.online) txt = t("acc_offline");
+    else if (st.error) { txt = t("acc_err"); cls = "err"; }
+    else if (st.pending) txt = t("acc_pending").replace("{n}", st.pending);
+    else if (!st.synced) txt = t("acc_wait");
+    else { txt = t("acc_ok"); cls = "ok"; }
+    n.textContent = txt; n.className = "acc-st" + (cls ? " " + cls : "");
+  }
+  if (window.BikelogCloud) {
+    BikelogCloud.ready.then(renderAcc);
+    BikelogCloud.onStatus(renderAcc);
+    $("acc-signin").addEventListener("click", function () {
+      var b = this; b.disabled = true;
+      BikelogCloud.signIn().catch(function () { b.disabled = false; });
+    });
+    $("acc-signout").addEventListener("click", function () {
+      var n = BikelogCloud.status().pending;
+      askConfirm(t("cf_t_out"), n ? t("cf_out_pending").replace("{n}", n) : t("cf_out"), t("cf_out_btn"), function () { BikelogCloud.signOut(); });
+    });
+  }
+
   /* sync with the account: live, both ways */
   function applyRemote(snap, first) {
     if (pending > 0) return;
@@ -2311,6 +2349,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
     synced = {};
     var rids = {};
     remote.forEach(function (b) { rids[b.id] = 1; synced[b.id] = JSON.stringify(b); });
+    (snap.deleted || []).forEach(function (id) { rids[id] = 1; });
     var extra = first ? bikes.filter(function (b) { return !rids[b.id]; }) : [];
     bikes = remote.concat(extra);
     saveLocal(); renderBikes(); fillBgs();
