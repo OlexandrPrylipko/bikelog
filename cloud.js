@@ -193,13 +193,88 @@
     return api;
   }
 
+  /* ---------- photos: kept on this device (IndexedDB), and in Supabase Storage after sign-in ---------- */
+  var BUCKET = "bikelog", UPQ = "bikelog.files.upq", UPD = "bikelog.files.uploaded";
+  var idbP = null;
+  function idb() {
+    return idbP || (idbP = new Promise(function (ok, bad) {
+      var r = indexedDB.open("bikelog-files", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("f"); };
+      r.onsuccess = function () { ok(r.result); }; r.onerror = function () { bad(r.error); };
+    }));
+  }
+  function idbDo(mode, fn) {
+    return idb().then(function (d) { return new Promise(function (ok, bad) {
+      var tx = d.transaction("f", mode), st = tx.objectStore("f"), req = fn(st);
+      tx.oncomplete = function () { ok(req && req.result); }; tx.onerror = function () { bad(tx.error); };
+    }); });
+  }
+  var fget = function (id) { return idbDo("readonly", function (st) { return st.get(id); }); };
+  var fput = function (id, blob) { return idbDo("readwrite", function (st) { return st.put(blob, id); }); };
+  var fdel = function (id) { return idbDo("readwrite", function (st) { return st.delete(id); }); };
+  var fkeys = function () { return idbDo("readonly", function (st) { return st.getAllKeys(); }); };
+  var urls = {}, upQ = ls.get(UPQ, []), uploadedF = ls.get(UPD, []), upBusy = false;
+  async function pumpFiles() {
+    if (upBusy || !user || !navigator.onLine) return;
+    upBusy = true;
+    try {
+      // anything on this device that never reached the cloud (e.g. added before signing in)
+      try { (await fkeys()).forEach(function (k) { if (uploadedF.indexOf(k) < 0 && upQ.indexOf(k) < 0) upQ.push(k); }); } catch (e) {}
+      while (upQ.length && user && navigator.onLine) {
+        var id = upQ[0], blob = await fget(id).catch(function () { return null; });
+        if (blob) {
+          var r = await sb.storage.from(BUCKET).upload(user.id + "/" + id, blob, { upsert: true, contentType: blob.type || "image/jpeg" });
+          if (r.error && !/exists|Duplicate/i.test(r.error.message || "")) { status.error = "files: " + (r.error.message || r.error); break; }
+        }
+        upQ.shift(); ls.set(UPQ, upQ);
+        if (uploadedF.indexOf(id) < 0) { uploadedF.push(id); ls.set(UPD, uploadedF); }
+      }
+    } catch (e) {}
+    upBusy = false;
+    if (upQ.length) setTimeout(pumpFiles, 15000);
+  }
+  var assetsApi = {
+    upload: async function (blob) {
+      var id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      await fput(id, blob);
+      urls[id] = URL.createObjectURL(blob);
+      upQ.push(id); ls.set(UPQ, upQ); pumpFiles();
+      return { id: id, url: urls[id], sizeBytes: blob.size, contentType: blob.type };
+    },
+    delete: async function (id) {
+      try { await fdel(id); } catch (e) {}
+      if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+      upQ = upQ.filter(function (x) { return x !== id; }); ls.set(UPQ, upQ);
+      if (user) { try { await sb.storage.from(BUCKET).remove([user.id + "/" + id]); } catch (e) {} }
+    },
+    list: async function () { var k = []; try { k = await fkeys(); } catch (e) {} return { assets: k.map(function (id) { return { id: id }; }), usage: {} }; }
+  };
+  // a picture's address: from this device, otherwise fetched once from the cloud and kept here
+  window.BikelogFiles = {
+    url: async function (id) {
+      if (urls[id]) return urls[id];
+      var blob = await fget(id).catch(function () { return null; });
+      if (!blob) {
+        await ready;
+        if (!user) return null;
+        var r = await sb.storage.from(BUCKET).download(user.id + "/" + id);
+        if (r.error || !r.data) return null;
+        blob = r.data; try { await fput(id, blob); } catch (e) {}
+        if (uploadedF.indexOf(id) < 0) { uploadedF.push(id); ls.set(UPD, uploadedF); }
+      }
+      return (urls[id] = URL.createObjectURL(blob));
+    }
+  };
+
   window.claude = {
     use: async function (name) {
       if (name === "db") { await ready; return user ? start() : null; }
       if (name === "user") { await ready; return user ? { id: async function () { return user.id; } } : null; }
+      if (name === "assets") { if (!window.indexedDB) return null; await ready; pumpFiles(); return assetsApi; }
       return null;
     }
   };
+  addEventListener("online", function () { pumpFiles(); });
 
   window.BikelogCloud = {
     ready: ready,
@@ -214,7 +289,8 @@
     // the data stays in the cloud; this device forgets the local copy so the next account starts clean
     signOut: async function () {
       try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
-      [CK, QK, SK, OK].concat(APP_KEYS).forEach(ls.del);
+      [CK, QK, SK, OK, UPQ, UPD].concat(APP_KEYS).forEach(ls.del);
+      try { await new Promise(function (ok) { var r = indexedDB.deleteDatabase("bikelog-files"); r.onsuccess = r.onerror = r.onblocked = function () { ok(); }; }); } catch (e) {}
       location.reload();
     },
     flush: flush
