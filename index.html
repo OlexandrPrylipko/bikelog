@@ -327,14 +327,19 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 .bike-photo { background: var(--photo-bg); width: 100%; max-height: 240px; display: flex; align-items: center; justify-content: center; }
 .bike-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .bike-photo.defimg { background: #e8f1f5; position: relative; container-type: inline-size; max-height: none; }
-.def-label { position: absolute; left: 6%; right: 6%; top: calc(var(--yl) - 1.3cqw); transform: translateY(-100%); text-align: center; font-weight: 700; font-size: var(--fl, 5cqw); line-height: 1.35; letter-spacing: .01em; color: #2a3441; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-theme="dark"] .def-label { top: calc(var(--yd) - 1.3cqw); font-size: var(--fd, 5cqw); color: #e8f7ff; text-shadow: 0 0 2px rgba(160, 225, 255, .9), 0 0 10px rgba(90, 200, 255, .65), 0 0 22px rgba(90, 200, 255, .35); }
+.def-label { position: absolute; z-index: 2; left: 6%; right: 6%; top: calc(var(--cL) - 1.3cqw); transform: translateY(-100%); text-align: center; font-weight: 700; font-size: 3.6cqw; line-height: 1.35; letter-spacing: .01em; color: #2a3441; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="dark"] .def-label { top: calc(var(--cD) - 1.3cqw); color: #e8f7ff; text-shadow: 0 0 2px rgba(160, 225, 255, .9), 0 0 10px rgba(90, 200, 255, .65), 0 0 22px rgba(90, 200, 255, .35); }
 .bike-photo.userimg img { object-fit: cover; }
 :root[data-theme="dark"] .bike-photo.defimg { background: #172030; }
 .bike-photo.defimg { overflow: hidden; }
-.bike-photo.defimg img { position: absolute; left: 0; width: 100%; height: 100%; object-fit: contain; }
-.bike-photo.defimg img.def-main { top: -5%; }
-.bike-photo.defimg img.def-mirror { top: 95%; transform: scaleY(-1); }
+.def-spacer { display: block; width: 100%; height: calc(var(--cL) + 13cqw); }
+:root[data-theme="dark"] .def-spacer { height: calc(var(--cD) + 13cqw); }
+.bike-photo.defimg img { position: absolute; width: var(--wL); height: auto; max-width: none; left: var(--xL); object-fit: fill; }
+.bike-photo.defimg img.def-main { top: var(--tL); z-index: 1; }
+.bike-photo.defimg img.def-mirror { top: var(--tL); transform-origin: 50% 100%; transform: scaleY(-2); }
+:root[data-theme="dark"] .bike-photo.defimg img { width: var(--wD); left: var(--xD); }
+:root[data-theme="dark"] .bike-photo.defimg img.def-main { top: var(--tD); }
+:root[data-theme="dark"] .bike-photo.defimg img.def-mirror { top: var(--tD); }
 .bike-photo.noimg { aspect-ratio: 16/9; color: var(--muted); background: var(--bg); }
 .bike-photo.noimg svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .bike-body { padding: 12px 14px 14px; text-align: center; }
@@ -343,9 +348,9 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 :root:not([data-theme="dark"]) .odo { background: #eef4f7; }
 .odo-label { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .odo-label svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.odo-value { margin: 2px 0 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.odo-value { margin: 0; font-size: 32px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .odo-value small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
-.odo-date { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+.odo-date { color: var(--muted); font-size: 13px; line-height: 1.2; margin: 0; }
 .cost { margin-bottom: 16px; cursor: pointer; }
 .cost-head { margin: 4px 0 12px; font-size: 22px; line-height: 1.2; }
 .cost-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px; }
@@ -422,9 +427,8 @@ h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px; text-wrap: balance; }
 .ah-meta span + span::before { content: "\00a0·\00a0"; }
 .ah-meta span { color: var(--fg); font-weight: 600; }
 .bike-archlist { gap: 12px; }
-.def-brand { position: absolute; left: 6%; right: 6%; top: var(--bl); transform: translateY(-50%); text-align: center; font-weight: 700; font-size: 5.4cqw; line-height: 1.3; color: #1d2731; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 599px) { .def-brand { font-size: 6.6cqw; } }
-:root[data-theme="dark"] .def-brand { top: var(--bd); color: #e8f2f8; }
+.def-brand { position: absolute; z-index: 2; left: 6%; right: 6%; top: calc(var(--cL) + 6.5cqw); transform: translateY(-50%); text-align: center; font-weight: 700; font-size: 6.6cqw; line-height: 1.3; color: #1d2731; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="dark"] .def-brand { top: calc(var(--cD) + 6.5cqw); color: #e8f2f8; }
 .named-photo .bike-body { padding-top: 8px; }
 .named-photo .bike-body > .odo:first-child { margin-top: 0; }
 
@@ -1674,17 +1678,22 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
       ph.appendChild(mi);
       var dk = defKey(b.type), P = DEF_POS[dk] || DEF_POS[DEF_FB[dk]];
       if (P) {
+        // scale the picture so its inner card is as wide as the blocks below (card width minus 2×14px)
+        ["l", "d"].forEach(function (t) {
+          var r = P[t], k = r[2] - r[0], cx = (r[0] + r[2]) / 2, W = "(100cqw - 28px)", T = t.toUpperCase();
+          ph.style.setProperty("--w" + T, "calc(" + W + " / " + k + ")");
+          ph.style.setProperty("--x" + T, "calc(50cqw - " + W + " * " + (cx / k) + ")");
+          ph.style.setProperty("--t" + T, "calc(14px - " + W + " * " + (0.75 * r[1] / k) + ")");
+          ph.style.setProperty("--c" + T, "calc(14px + " + W + " * " + (0.75 * (r[3] - r[1]) / k) + ")");
+        });
         var lb = el("span", "def-label", DEF_EN[DEF_POS[dk] ? dk : DEF_FB[dk]] || "");
         lb.setAttribute("aria-hidden", "true");
-        lb.style.setProperty("--yl", (P.l[0] - DEF_UP) + "%"); lb.style.setProperty("--fl", P.l[1] + "cqw");
-        lb.style.setProperty("--yd", (P.d[0] - DEF_UP) + "%"); lb.style.setProperty("--fd", P.d[1] + "cqw");
         ph.appendChild(lb);
         var bn = el("span", "def-brand", ((b.brand || "") + " " + (b.model || "")).trim());
-        bn.style.setProperty("--bl", ((P.l[0] - DEF_UP + 100) / 2) + "%"); bn.style.setProperty("--bd", ((P.d[0] - DEF_UP + 100) / 2) + "%");
         ph.appendChild(bn);
+        ph.appendChild(el("span", "def-spacer", ""));
         c.classList.add("named-photo");
       }
-      ph.style.aspectRatio = "4 / 3";
       ph.className += " defimg";
     } else {
       ph.className += " noimg";
@@ -1715,8 +1724,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   var TYPE_KEYS = { "Шосейний": "t_road", "Гравійний": "t_gravel", "MTB": "t_mtb", "eMTB": "t_emtb", "Міський": "t_city", "Електричний міський": "t_ecity", "Електричний шосейний": "t_eroad", "Електричний гравійний": "t_egravel", "Туристичний": "t_trekking", "Складний": "t_folding" };
   var DEF_KEY = { "Шосейний": "road", "Гравійний": "gravel", "MTB": "mtb", "eMTB": "emtb", "Міський": "city", "Електричний міський": "ecity", "Електричний шосейний": "eroad", "Електричний гравійний": "egravel", "Туристичний": "trekking", "Складний": "folding" };
   var DEF_FB = { eroad: "road", egravel: "gravel", trekking: "city" };
-  var DEF_UP = 5; // picture is lifted by this % of its height; the gap below is filled with its mirrored bottom edge
-  var DEF_POS = {"road": {"d": [88.3, 3.6], "l": [88.3, 3.6]}, "folding": {"d": [87.1, 3.6], "l": [89.6, 3.6]}, "bmx": {"d": [87.2, 3.6], "l": [90.1, 3.6]}, "trekking": {"d": [87.0, 3.6], "l": [90.2, 3.6]}, "ecity": {"d": [87.2, 3.6], "l": [87.2, 3.6]}, "mtb": {"d": [88.3, 3.6], "l": [88.3, 3.6]}, "emtb": {"d": [88.3, 3.6], "l": [88.3, 3.6]}, "city": {"d": [87.0, 3.6], "l": [87.1, 3.6]}, "egravel": {"d": [88.3, 3.6], "l": [88.3, 3.6]}, "gravel": {"d": [88.3, 3.6], "l": [88.3, 3.6]}, "eroad": {"d": [88.3, 3.6], "l": [88.3, 3.6]}};
+  var DEF_POS = {"road": {"d": [0.0976, 0.1164, 0.902, 0.883], "l": [0.0976, 0.1164, 0.902, 0.883]}, "folding": {"d": [0.1027, 0.1284, 0.8968, 0.871], "l": [0.0788, 0.1062, 0.9208, 0.8955]}, "bmx": {"d": [0.1019, 0.1284, 0.8977, 0.8716], "l": [0.0788, 0.0982, 0.9208, 0.9013]}, "trekking": {"d": [0.1027, 0.129, 0.8968, 0.8704], "l": [0.0783, 0.0976, 0.9212, 0.9018]}, "ecity": {"d": [0.1027, 0.1279, 0.8968, 0.8716], "l": [0.0783, 0.1273, 0.9212, 0.8716]}, "mtb": {"d": [0.0976, 0.1164, 0.902, 0.883], "l": [0.0976, 0.1164, 0.902, 0.883]}, "emtb": {"d": [0.0976, 0.1164, 0.902, 0.883], "l": [0.0976, 0.1164, 0.902, 0.883]}, "city": {"d": [0.1027, 0.129, 0.8968, 0.8699], "l": [0.095, 0.1284, 0.9045, 0.871]}, "egravel": {"d": [0.0976, 0.1164, 0.902, 0.883], "l": [0.0976, 0.1164, 0.902, 0.883]}, "gravel": {"d": [0.098, 0.1164, 0.9015, 0.883], "l": [0.0976, 0.1164, 0.902, 0.883]}, "eroad": {"d": [0.0976, 0.1164, 0.902, 0.883], "l": [0.0976, 0.1164, 0.902, 0.883]}};
   var DEF_EN = {road:"Road",eroad:"eRoad",gravel:"Gravel",egravel:"eGravel",mtb:"MTB",emtb:"eMTB",city:"City",ecity:"eCity",trekking:"Touring",folding:"Folding",bmx:"Other"};
   function defKey(type) { return DEF_KEY[type] || (type ? "bmx" : null); }
   function defFull(type) { var k = DEF_KEY[type] || (type ? "bmx" : null), D = window.BIKELOG_DEFFULL || {}; if (k && !D[k]) k = DEF_FB[k]; return k && D[k] ? D[k] : null; }
@@ -2171,7 +2179,7 @@ window.BIKELOG_DARK = {"ill": {"1": "data:image/webp;base64,UklGRpobAQBXRUJQVlA4
   $("row-lang").addEventListener("click", function () { showSetView("lang"); });
   $("row-cur").addEventListener("click", function () { showSetView("cur"); });
   $("row-about").addEventListener("click", function () { showSetView("about"); });
-  var APP_VERSION = "0.1.20";
+  var APP_VERSION = "0.1.21";
   /* keyboard open → drop the bottom safe-area padding in sheets */
   (function () {
     var root = document.documentElement, vv = window.visualViewport;
